@@ -24,6 +24,8 @@ subprojects {
         extensions.configure<LibraryExtension> {
             compileSdk = property("compileSdk").toString().toInt()
             defaultConfig.minSdk = property("minSdk").toString().toInt()
+            // Otherwise this is compileSdk, and apps that use an older one could not add the library.
+            defaultConfig.aarMetadata.minCompileSdk = property("minSdk").toString().toInt()
             compileOptions {
                 sourceCompatibility = JavaVersion.VERSION_11
                 targetCompatibility = JavaVersion.VERSION_11
