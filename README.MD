@@ -1,177 +1,174 @@
-[![Build Status](https://travis-ci.org/alphamu/PinEntryEditText.svg?branch=master)](https://travis-ci.org/alphamu/PinEntryEditText)
-
 # PinEntryEditText for Android
 
-This repository contains `PinEntryEditText` which extends the behaviour
-of `EditText` and implement features that are otherwise not available.
+A text field for PINs and one-time codes, with a cell for every character, for Jetpack Compose and
+for XML layouts.
 
-![PinEntryEditText](http://i.giphy.com/3o7qDVApSTFl8DCU4E.gif)
+![PinEntryEditText](https://i.giphy.com/3o7qDVApSTFl8DCU4E.gif)
 
-## Features
+- Any number of characters, which pop in or slide up as you type or paste.
+- Lines or your own drawing behind each character, for filled, next, focused and error states.
+- Any character as a mask, and a hint repeated in every empty cell.
+- The keyboard, autofill, paste and accessibility are those of Compose's `BasicTextField` or of
+  `EditText`. Pasting `123-456` or `Your code is 123456` works.
+- Works on Android 6.0 (API 23) and later.
 
-### PinEntryEditText
+## Setup
 
-- Number of pin characters is configurable. You can use the `maxLength` property to define however long you want your pin to be.
-- PinEntryEditText which supports text animating in.
-- Lets you specify any unicode character to be used as a mask for input.
-- Specify drawable as the foreground/background.
+```kotlin
+dependencies {
+    // Jetpack Compose
+    implementation("com.alimuzaffar.lib:pinentryedittext-compose:3.0.0")
 
-## Usage
-
-Below is a fast guide to getting started. However, if you need to read about these widgets in
-details. Read more about
-[PinEntryEditText](https://medium.com/@ali.muzaffar/building-a-pinentryedittext-in-android-5f2eddcae5d3#.tka93qm3d).
-
-NOTE: Make sure `jcenter()` is one of the repositories mentioned in your build.gradle.
-This used to be the default repository for Android but since then has changed the `google()`
-This needs to be set in your top level build.gradle: `<project root>/build.gradle`
-
-```
-buildscript {
-    repositories {
-        jcenter()
-        ...
-    }
-    ...
+    // XML layouts
+    implementation("com.alimuzaffar.lib:pinentryedittext:3.0.0")
 }
 ```
 
-## STEP-1
+You do not need to `exclude` anything. AppCompat, Compose and Kotlin are not part of these
+libraries, they are only listed as dependencies.
 
-### Gradle
+## Compose
 
+```kotlin
+val state = rememberTextFieldState()
 
-**Jetpack** support in version 2.0 [![Download](https://api.bintray.com/packages/alphamu/customwidgets/PinEntryEditText/images/download.svg)](https://bintray.com/alphamu/customwidgets/PinEntryEditText/_latestVersion):
+PinEntryTextField(
+    state = state,
+    length = 6,
+    mask = '●', // leave out to show the characters
+    onPinEntered = { pin -> verify(pin) },
+    modifier = Modifier.semantics { contentType = ContentType.SmsOtpCode },
+)
+```
 
-    dependencies {
-        implementation ('com.alimuzaffar.lib:pinentryedittext:2.0.6') {
-            // Exclude is only needed if you already have
-            // androidx.appcompat as a dependency in your app.
-            exclude group: 'androidx.appcompat', module: 'appcompat'
-        }
-    }
+The content type lets Android offer codes from text messages. Leave it out for a PIN that the user
+has to remember.
 
-If you don't use Jetpack, use version 1.3.X [ ![Download](https://api.bintray.com/packages/alphamu/customwidgets/PinEntryEditText/images/download.svg?version=1.3.10) ](https://bintray.com/alphamu/customwidgets/PinEntryEditText/1.3.10/link)
+`drawCell` draws what is behind a character. The default is `PinEntryDefaults.drawLine()`, which
+takes colors:
 
-    dependencies {
-        implementation ('com.alimuzaffar.lib:pinentryedittext:1.3.10') {
-            // Exclude is only needed if you already have
-            // any of the following as a dependency in your project.
-            exclude group: 'com.android.support', module: 'support-v4'
-            exclude group: 'com.android.support', module: 'appcompat-v7'
-            exclude group: 'com.android.support', module: 'support-v13'
-        }
-    }
+```kotlin
+drawCell = { cell ->
+    drawRoundRect(
+        color = when {
+            cell.isError -> Color.Red
+            cell.isFocused && cell.isNext -> Color.Cyan
+            else -> Color.LightGray
+        },
+        cornerRadius = CornerRadius(8.dp.toPx()),
+    )
+}
+```
 
-**Note:** You don't need to exclude all the support groups. However, it's a good idea to do this
-as your code is likely to use a different version from the library.
-
-## STEP-2
-
-### Setup PinEntryEditText in your layout
+## XML
 
 ```xml
-<com.alimuzaffar.lib.pin.PinEntryEditText
-    android:id="@+id/txt_pin_entry"
+<com.alimuzaffar.lib.widgets.PinEntryEditText
+    android:id="@+id/pin"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:cursorVisible="false" //recommended
-    android:digits="1234567890"
+    android:autofillHints="smsOTPCode"
+    android:background="@null"
     android:inputType="number"
-    android:maxLength="4" //required
-    android:textIsSelectable="false" //recommended
-    android:textSize="20sp"
-    app:pinBackgroundDrawable="@drawable/bg_pin" //optional, use your own pin char background
-    app:pinAnimationType="popIn|fromBottom|none" //optional, default popIn
-	app:pinCharacterMask="*" //optional, default bullet
-	app:pinSingleCharHint="#" //optional, hint for each characters
-	app:pinTextBottomPadding="@dimen/space" //optional, space between character and bottom line.
-	app:pinLineStroke="2dp" //the stroke (height) of the bottom line by default.
-	app:pinLineStrokeSelected="4dp" //the stroke (height) of the bottom line when field is focused.
-	app:pinBackgroundIsSquare="true|false" //optional, if you want the background drawable to be a square or circle width of each digit will be set to match the height of the widget.
-    app:pinLineColors="@color/pin_line_colors" //optional
-    android:layoutDirection="ltr|rtl"
-    />
+    android:maxLength="6"
+    android:textSize="20sp" />
 ```
 
-### Listen for pin entry
-
-```java
-final PinEntryEditText pinEntry = (PinEntryEditText) findViewById(R.id.txt_pin_entry);
-if (pinEntry != null) {
-    pinEntry.setOnPinEnteredListener(new PinEntryEditText.OnPinEnteredListener() {
-        @Override
-        public void onPinEntered(CharSequence str) {
-            if (str.toString().equals("1234")) {
-                Toast.makeText(AnimatedEditTextWidgetsActivity.this, "SUCCESS", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(AnimatedEditTextWidgetsActivity.this, "FAIL", Toast.LENGTH_SHORT).show();
-                pinEntry.setText(null);
-            }
-        }
-    });
+```kotlin
+val field = findViewById<PinEntryEditText>(R.id.pin)
+field.setOnPinEnteredListener { pin ->
+    if (pin.toString() != "123456") field.isError = true // until the text changes
 }
 ```
 
-## Use your own Drawable as a pin character background
+| Attribute | What it sets | Default |
+| --- | --- | --- |
+| `android:maxLength` | number of characters | 4 |
+| `pinAnimationType` | `popIn`, `fromBottom` or `none` | `popIn` |
+| `pinCharacterMask` | character to show instead of the text | `●` for passwords |
+| `pinRepeatedHint` | text to show in every empty cell | |
+| `pinCharacterSpacing` | space between cells, negative for as wide as the cells | `24dp` |
+| `pinTextBottomPadding` | space below the characters | `8dp` |
+| `pinLineStroke`, `pinLineStrokeSelected` | height of the lines, without and with focus | `1dp`, `2dp` |
+| `pinLineColors` | line colors, by state | |
+| `pinBackgroundDrawable` | drawable behind each character, instead of the line | |
+| `pinBackgroundIsSquare` | makes the cells square | `false` |
 
-You can use your own drawable for the pin entry background by specifying the `app:pinBackgroundDrawable`
-attribute in the xml. If you want to specify the empty and filled states using your background drawable
-you can set the `textColor` to transparent and setup your drawable as follows:
+States of the drawable and the line colors:
 
-```xml
-<!--
-    Please look at the sample app's bg_pin.xml
-    or bg_pin_round.xml for all available options
--->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Space contains text -->
-    <item android:state_focused="true" android:state_checked="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@android:color/holo_green_light"/>
-        </shape>
-    </item>
-    <!--Space is the next space for character input -->
-    <item android:state_focused="true" android:state_selected="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@android:color/holo_blue_bright"/>
-        </shape>
-    </item>
-    <!-- PinEntryEditText is focused -->
-    <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@android:color/white"/>
-        </shape>
-    </item>
-    <!-- PinEntryEditText is not focused -->
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@android:color/darker_gray"/>
-        </shape>
-    </item>
-</selector>
-```
+| State | Drawable | Line |
+| --- | --- | --- |
+| Error | `state_active` | `state_active` |
+| Has a character | `state_checked` | `state_selected`, with focus |
+| Next character goes here | `state_selected`, `state_focused` | `state_selected` |
+| The field has focus | `state_focused` | `state_focused` |
 
-**Note** that in this setup, the size of the drawable will be determined by the `textSize` and and the `pinTextBottomPadding`
-which is the space between the character and the line below (or the bottom of the `pinBackgroundDrawable`).
-For good measure, set `pinAnimationType` to none as well.
+See [bg_pin.xml](sample-app/src/main/res/drawable/bg_pin.xml) for an example. To only show filled
+and empty dots, make the text color transparent, as the sample app does.
 
-## Effects :
+## Good to know
 
-1. PopIn (default)
-2. Bottom Up
+- **Copy and paste.** Long press the field for the menu. Pasting a complete code replaces what is
+  there. Fields for digits keep only the digits, others drop spaces and dashes; what is too long is
+  cut off at the end. A masked PIN can not be copied. One that is shown is copied or cut as a whole.
+- **Right to left.** In right to left layouts the first cell is on the right. Numbers are read from
+  left to right in Arabic and Hebrew too, so you may prefer `android:layoutDirection="ltr"`, or
+  `LocalLayoutDirection` in Compose.
 
-License
-=======
+## How it works
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
+Changing the text size on every frame makes Android render, and cache, every character again at
+every size. Instead, a character is rendered once to a bitmap, and for pop in to one at half size,
+which are then moved or scaled. This is `animated-text-core`, from
+[AnimatedEditText](https://github.com/alphamu/AnimatedEditText). Every cell uses it on its own, so
+pasted characters each pop in at their place.
 
-    http://www.apache.org/licenses/LICENSE-2.0
+## Upgrading from 2.x
 
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+- The minimum is now API 23, it was 14.
+- The class is now `com.alimuzaffar.lib.widgets.PinEntryEditText`. The old
+  `com.alimuzaffar.lib.pin.PinEntryEditText` still works, but is deprecated.
+- The protected fields and methods are gone. Implementations of `OnPinEnteredListener` in Kotlin get
+  a `CharSequence`, not a `CharSequence?`.
+- Pasting works, see above. It was disabled.
+- All added characters animate, not only the last. Pop in takes 400 ms, it was 200 ms. The listener
+  is called 400 ms after the last character with either animation, or right away without animations.
+- The listener is called once for a PIN: not when the last character is deleted while it animates,
+  and not again after a rotation, which also keeps the error state.
+- Masked fields are passwords to Android, also if only `pinCharacterMask` is set: they can not be
+  copied from and are not read out loud. `textVisiblePassword` no longer gets a mask.
+- The error state colors the lines red if there are no `pinLineColors`. It used to be gray.
+- `wrap_content` as width gives cells as wide as the line height. It used to be as wide as the text,
+  so nothing when empty. As height it makes room for the whole `pinBackgroundDrawable`.
+- `pinBackgroundIsSquare` takes padding and spacing into account and makes the cells truly square.
+- `maxLength` can be a resource or come from a style, and `setMaxLength` works after the field has
+  been laid out.
+- Text color, text size and typeface can be changed at any time.
+- The field is always a single line without a visible cursor.
+
+## Building
+
+`./gradlew :sample-app:installDebug` installs the demo app, which shows the Compose and the XML version.
+
+The build uses the checkout of [AnimatedEditText](https://github.com/alphamu/AnimatedEditText) in
+the folder next to this one, if there is one. Without it Gradle needs
+`com.alimuzaffar.lib:animated-text-core:3.0.0` from Maven Central. It has not been published there
+yet, and until it is, a build of only this repository fails, which includes the one on GitHub.
+
+`./gradlew test` also saves the frames of each animation to `build/frames` in each module.
+`./gradlew publishToMavenLocal` publishes to your machine, and
+`./gradlew publishToMavenCentral` to Maven Central, which needs
+[credentials and a signing key](https://vanniktech.github.io/gradle-maven-publish-plugin/central/).
+
+## More widgets
+
+These share a Maven group and can be used together in one app.
+
+- [AnimatedEditText](https://github.com/alphamu/AnimatedEditText): text fields that animate the text as you type.
+- [TickTock](https://github.com/alphamu/android-widget-ticktock): a ring that counts down or up.
+- [FanMenu](https://github.com/alphamu/android-widget-fanmenu): a menu that opens like a fan.
+- [ConnectPattern](https://github.com/alphamu/android-widget-connectpattern): dots to connect, like a lock screen pattern.
+
+## License
+
+By Ali Muzaffar. Licensed under the [Apache License, Version 2.0](LICENSE).
