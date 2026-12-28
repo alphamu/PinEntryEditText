@@ -7,7 +7,7 @@ mavenPublish = "0.37.0"
 # Library dependencies. These are the LOWEST versions the libraries accept: they are only declared
 # in the published POMs, never bundled, and Gradle picks the app's own version when it is newer.
 # Do not raise them without a reason, it forces the upgrade on every app using the widget.
-animatedText = "3.0.0"
+animatedText = "3.0.1"
 appcompat = "1.7.1"
 compose = "1.11.4"
 kotlinStdlib = "2.1.20"

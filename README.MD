@@ -1,5 +1,7 @@
 # PinEntryEditText for Android
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.alimuzaffar.lib/pinentryedittext?label=Maven%20Central)](https://central.sonatype.com/artifact/com.alimuzaffar.lib/pinentryedittext)
+
 A text field for PINs and one-time codes, with a cell for every character, for Jetpack Compose and
 for XML layouts.
 
@@ -14,13 +16,15 @@ for XML layouts.
 
 ## Setup
 
+Add the one that fits your app:
+
 ```kotlin
 dependencies {
-    // Jetpack Compose
-    implementation("com.alimuzaffar.lib:pinentryedittext-compose:3.0.0")
+    // For Jetpack Compose
+    implementation("com.alimuzaffar.lib:pinentryedittext-compose:3.0.1")
 
-    // XML layouts
-    implementation("com.alimuzaffar.lib:pinentryedittext:3.0.0")
+    // Or for XML layouts
+    implementation("com.alimuzaffar.lib:pinentryedittext:3.0.1")
 }
 ```
 
@@ -152,7 +156,7 @@ pasted characters each pop in at their place.
 
 The build uses the checkout of [AnimatedEditText](https://github.com/alphamu/AnimatedEditText) in
 the folder next to this one, if there is one. Without it Gradle needs
-`com.alimuzaffar.lib:animated-text-core:3.0.0` from Maven Central. It has not been published there
+`com.alimuzaffar.lib:animated-text-core:3.0.1` from Maven Central. It has not been published there
 yet, and until it is, a build of only this repository fails. The one on GitHub gets the checkout
 itself.
 

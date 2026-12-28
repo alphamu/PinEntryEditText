@@ -13,11 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Until animated-text-core 3.0.0 is on Maven Central. settings.gradle.kts looks for it there.
-      - run: |
-          repo=https://github.com/alphamu/AnimatedEditText.git
-          git clone --depth 1 --branch modernize $repo ../AnimatedEditText ||
-            git clone --depth 1 $repo ../AnimatedEditText
+      # Until animated-text-core 3.0.1 is on Maven Central. settings.gradle.kts looks for it there.
+      - run: git clone --depth 1 https://github.com/alphamu/AnimatedEditText.git ../AnimatedEditText
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
