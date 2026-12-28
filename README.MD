@@ -3,7 +3,7 @@
 A text field for PINs and one-time codes, with a cell for every character, for Jetpack Compose and
 for XML layouts.
 
-![PinEntryEditText](https://i.giphy.com/3o7qDVApSTFl8DCU4E.gif)
+![Typing PINs into lines, masked cells and rounded boxes](docs/demo.gif)
 
 - Any number of characters, which pop in or slide up as you type or paste.
 - Lines or your own drawing behind each character, for filled, next, focused and error states.
