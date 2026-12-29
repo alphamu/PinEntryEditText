@@ -155,10 +155,8 @@ pasted characters each pop in at their place.
 `./gradlew :sample-app:installDebug` installs the demo app, which shows the Compose and the XML version.
 
 The build uses the checkout of [AnimatedEditText](https://github.com/alphamu/AnimatedEditText) in
-the folder next to this one, if there is one. Without it Gradle needs
-`com.alimuzaffar.lib:animated-text-core:3.0.1` from Maven Central. It has not been published there
-yet, and until it is, a build of only this repository fails. The one on GitHub gets the checkout
-itself.
+the folder next to this one, if there is one. Without it Gradle gets `animated-text-core` from Maven
+Central.
 
 `./gradlew test` also saves the frames of each animation to `build/frames` in each module.
 `./gradlew publishToMavenLocal` publishes to your machine, and
